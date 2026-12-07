@@ -61,3 +61,18 @@ describe("parseAssets", () => {
     expect(lead.priorityTier).toBe("TIER_1_EXPEDITE");
   });
 });
+
+describe("strict asset amount grouping", () => {
+  test("rejects malformed comma grouping instead of inflating the amount", () => {
+    expect(T.parseAssets("$25,000,0")).toBe(0);
+    const lead = T.processRecord({ estimated_liquid_assets: "$25,000,0", time_horizon_years: 2 });
+    expect(lead.liquidAssets).toBe(0);
+    expect(lead.priorityTier).toBe("DISQUALIFIED");
+  });
+
+  test("continues to parse valid grouping and decimal suffixes", () => {
+    expect(T.parseAssets("$25,000")).toBe(25000);
+    expect(T.parseAssets("1,500k")).toBe(1500000);
+    expect(T.parseAssets("1.5m")).toBe(1500000);
+  });
+});

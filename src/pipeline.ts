@@ -45,7 +45,7 @@ export class InboundLeadTransformer {
   public static parseAssets(raw?: number | string): number {
     if (typeof raw === "number") return Number.isFinite(raw) && raw > 0 ? raw : 0;
     if (!raw) return 0;
-    const match = raw.trim().toLowerCase().match(/^\$?\s*([0-9][0-9,]*\.?[0-9]*|\.[0-9]+)\s*([km])?$/);
+    const match = raw.trim().toLowerCase().match(/^\$?\s*((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)\s*([km])?$/);
     if (!match) return 0;
     const base = parseFloat(match[1].replace(/,/g, ""));
     if (Number.isNaN(base)) return 0;
