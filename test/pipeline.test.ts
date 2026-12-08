@@ -9,6 +9,8 @@ describe("InboundLeadTransformer", () => {
   });
   test("rejects numbers that are not valid US numbers", () => {
     expect(T.normalizePhone("12345")).toBe("");
+    expect(T.normalizePhone("Call 813-555-0199")).toBe("");
+    expect(T.normalizePhone("1-800-FLOWERS")).toBe("");
     expect(T.normalizePhone(undefined)).toBe("");
   });
   test("normalizes and validates email", () => {

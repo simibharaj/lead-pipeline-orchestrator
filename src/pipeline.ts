@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 export class InboundLeadTransformer {
   /** Normalizes US phone numbers to E.164. Returns "" when the number is not a valid US number. */
   public static normalizePhone(rawPhone?: string): string {
-    if (!rawPhone) return "";
+    if (!rawPhone || !/^(?:[\d\s().-]+|\+[\d\s().-]+)$/.test(rawPhone)) return "";
     const digits = rawPhone.replace(/\D/g, "");
     if (digits.length === 10) return `+1${digits}`;
     if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
