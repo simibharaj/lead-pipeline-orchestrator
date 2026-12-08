@@ -1,4 +1,7 @@
-import { formatTierJson, formatTierSummary, parseLeadBatch } from "../src/cli";
+import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import { formatTierJson, formatTierSummary, main, parseLeadBatch } from "../src/cli";
 
 const demoLead = {
   first_name: "Jane",
@@ -35,6 +38,22 @@ describe("lead scoring CLI helpers", () => {
 
   test("reports an empty batch clearly", () => {
     expect(formatTierSummary([])).toBe("No leads found.");
+  });
+
+  test("CLI reads the file path when --json appears before the filename", () => {
+    const directory = mkdtempSync(join(tmpdir(), "lead-cli-json-"));
+    const inputPath = join(directory, "leads.json");
+    writeFileSync(inputPath, JSON.stringify([demoLead]));
+    const output = jest.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      main(["--json", inputPath]);
+      expect(JSON.parse(output.mock.calls[0][0])).toEqual([
+        { lead: 1, score: 75, tier: "TIER_1_EXPEDITE" },
+      ]);
+    } finally {
+      output.mockRestore();
+      rmSync(directory, { recursive: true, force: true });
+    }
   });
 
   test("formats machine-readable results without personal fields", () => {

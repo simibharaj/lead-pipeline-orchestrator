@@ -70,7 +70,7 @@ export function main(args: string[] = process.argv.slice(2)): void {
 
   let json: string;
   try {
-    json = readFileSync(args[0], "utf8");
+    json = readFileSync(inputArgs[0], "utf8");
   } catch {
     console.error("Could not read input file.");
     process.exitCode = 1;
