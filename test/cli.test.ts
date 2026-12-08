@@ -1,4 +1,4 @@
-import { formatTierSummary, parseLeadBatch } from "../src/cli";
+import { formatTierJson, formatTierSummary, parseLeadBatch } from "../src/cli";
 
 const demoLead = {
   first_name: "Jane",
@@ -35,5 +35,13 @@ describe("lead scoring CLI helpers", () => {
 
   test("reports an empty batch clearly", () => {
     expect(formatTierSummary([])).toBe("No leads found.");
+  });
+
+  test("formats machine-readable results without personal fields", () => {
+    const output = JSON.parse(formatTierJson([demoLead]));
+    expect(output).toEqual([{ lead: 1, score: 75, tier: "TIER_1_EXPEDITE" }]);
+    expect(JSON.stringify(output)).not.toContain("Jane");
+    expect(JSON.stringify(output)).not.toContain("example.com");
+    expect(JSON.stringify(output)).not.toContain("555-0101");
   });
 });

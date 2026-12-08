@@ -60,7 +60,13 @@ Example `leads.json` (fake demo data):
 ]
 ```
 
-The CLI prints only each row's tier and score, not names or contact details. The input is processed locally and is not uploaded.
+The CLI prints only each row's tier and score, not names or contact details. Use `--json` for machine-readable summaries (also limited to ordinal, score, and tier):
+
+```sh
+npm run score-leads -- --json leads.json
+```
+
+The input is processed locally and is not uploaded.
 
 ## Notes
 - A demo built to show the pattern: validate at the boundary, keep rules readable, test the edge cases. Thresholds are examples, not tuned on real data.

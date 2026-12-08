@@ -50,9 +50,20 @@ export function formatTierSummary(payloads: RawInboundPayload[]): string {
     .join("\n");
 }
 
+/** Return machine-readable score summaries without names or contact details. */
+export function formatTierJson(payloads: RawInboundPayload[]): string {
+  const summaries = payloads.map((payload, index) => {
+    const lead = InboundLeadTransformer.processRecord(payload);
+    return { lead: index + 1, score: lead.leadScore, tier: lead.priorityTier };
+  });
+  return JSON.stringify(summaries, null, 2);
+}
+
 export function main(args: string[] = process.argv.slice(2)): void {
-  if (args.length !== 1) {
-    console.error("Usage: npm run score-leads -- <input.json>");
+  const jsonOutput = args.includes("--json");
+  const inputArgs = args.filter((arg) => arg !== "--json");
+  if (inputArgs.length !== 1 || args.length > 2 || args.length !== inputArgs.length + Number(jsonOutput)) {
+    console.error("Usage: npm run score-leads -- [--json] <input.json>");
     process.exitCode = 1;
     return;
   }
@@ -67,7 +78,8 @@ export function main(args: string[] = process.argv.slice(2)): void {
   }
 
   try {
-    console.log(formatTierSummary(parseLeadBatch(json)));
+    const payloads = parseLeadBatch(json);
+    console.log(jsonOutput ? formatTierJson(payloads) : formatTierSummary(payloads));
   } catch (error) {
     console.error(error instanceof Error ? error.message : "Could not process input file.");
     process.exitCode = 1;
