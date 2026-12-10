@@ -31,6 +31,10 @@ describe("InboundLeadTransformer", () => {
     const lead = T.processRecord({ estimated_liquid_assets: 10000, time_horizon_years: 1 });
     expect(lead.priorityTier).toBe("DISQUALIFIED");
   });
+  test("non-finite direct asset inputs cannot receive a qualified tier", () => {
+    expect(T.scoreLead(Infinity, 1).tier).toBe("DISQUALIFIED");
+    expect(T.scoreLead(NaN, 1).tier).toBe("DISQUALIFIED");
+  });
   test("mid assets and long horizon is nurture", () => {
     const lead = T.processRecord({ estimated_liquid_assets: 50000, time_horizon_years: 25 });
     expect(lead.priorityTier).toBe("TIER_3_NURTURE");

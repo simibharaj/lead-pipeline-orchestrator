@@ -20,19 +20,21 @@ export class InboundLeadTransformer {
 
   /** Rule-based score (0-100) from asset size and time horizon. */
   public static scoreLead(assets: number, horizon: number): { score: number; tier: PriorityTier } {
+    const safeAssets = Number.isFinite(assets) && assets >= 0 ? assets : 0;
+    const safeHorizon = Number.isFinite(horizon) && horizon >= 0 ? horizon : 0;
     let score = 0;
-    if (assets >= 500000) score += 50;
-    else if (assets >= 250000) score += 35;
-    else if (assets >= 100000) score += 20;
+    if (safeAssets >= 500000) score += 50;
+    else if (safeAssets >= 250000) score += 35;
+    else if (safeAssets >= 100000) score += 20;
     else score += 5;
 
-    if (horizon > 0 && horizon <= 3) score += 40;
-    else if (horizon > 3 && horizon <= 7) score += 25;
-    else if (horizon > 7 && horizon <= 15) score += 15;
+    if (safeHorizon > 0 && safeHorizon <= 3) score += 40;
+    else if (safeHorizon > 3 && safeHorizon <= 7) score += 25;
+    else if (safeHorizon > 7 && safeHorizon <= 15) score += 15;
     else score += 5;
 
     let tier: PriorityTier = "TIER_3_NURTURE";
-    if (assets < 25000) tier = "DISQUALIFIED";
+    if (safeAssets < 25000) tier = "DISQUALIFIED";
     else if (score >= 75) tier = "TIER_1_EXPEDITE";
     else if (score >= 45) tier = "TIER_2_STANDARD";
     return { score, tier };
