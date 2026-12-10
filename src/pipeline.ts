@@ -59,7 +59,9 @@ export class InboundLeadTransformer {
     const rawHorizon = payload.time_horizon_years;
     const parsedHorizon = typeof rawHorizon === "string" ? Number(rawHorizon) : rawHorizon;
     const horizon =
-      typeof parsedHorizon === "number" && Number.isFinite(parsedHorizon) ? parsedHorizon : 0;
+      typeof parsedHorizon === "number" && Number.isFinite(parsedHorizon) && parsedHorizon >= 0
+        ? parsedHorizon
+        : 0;
 
     const { score, tier } = this.scoreLead(assets, horizon);
     const fullName = `${(payload.first_name || "").trim()} ${(payload.last_name || "").trim()}`.trim();

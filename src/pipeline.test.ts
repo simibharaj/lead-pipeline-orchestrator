@@ -10,3 +10,10 @@ describe("fractional time horizons", () => {
     expect(stringValue.priorityTier).toBe(numberValue.priorityTier);
   });
 });
+
+describe("negative time horizons", () => {
+  test("normalizes negative numbers and strings to zero", () => {
+    expect(T.processRecord({ time_horizon_years: -3 }).timeHorizon).toBe(0);
+    expect(T.processRecord({ time_horizon_years: "-3" }).timeHorizon).toBe(0);
+  });
+});
