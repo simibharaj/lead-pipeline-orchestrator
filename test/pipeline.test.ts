@@ -57,6 +57,9 @@ describe("parseAssets", () => {
     expect(parse(-5)).toBe(0);
     expect(parse(undefined)).toBe(0);
   });
+  it("returns 0 when suffix scaling would overflow to infinity", () => {
+    expect(parse("9".repeat(400) + "m")).toBe(0);
+  });
   it("scores a '1.5m' lead as high value instead of disqualifying it", () => {
     const lead = T.processRecord({ first_name: "Jane", last_name: "Doe", estimated_liquid_assets: "1.5m", time_horizon_years: 2 });
     expect(lead.liquidAssets).toBe(1500000);

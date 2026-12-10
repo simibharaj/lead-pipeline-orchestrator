@@ -48,9 +48,10 @@ export class InboundLeadTransformer {
     const match = raw.trim().toLowerCase().match(/^\$?\s*((?:[0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.[0-9]*)?|\.[0-9]+)\s*([km])?$/);
     if (!match) return 0;
     const base = parseFloat(match[1].replace(/,/g, ""));
-    if (Number.isNaN(base)) return 0;
+    if (!Number.isFinite(base)) return 0;
     const mult = match[2] === "k" ? 1_000 : match[2] === "m" ? 1_000_000 : 1;
-    return base * mult;
+    const amount = base * mult;
+    return Number.isFinite(amount) ? amount : 0;
   }
 
   public static processRecord(payload: RawInboundPayload): NormalizedLead {
