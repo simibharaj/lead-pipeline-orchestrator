@@ -59,7 +59,10 @@ export function formatTierJson(payloads: RawInboundPayload[]): string {
   return JSON.stringify(summaries, null, 2);
 }
 
-export function main(args: string[] = process.argv.slice(2)): void {
+export function main(
+  args: string[] = process.argv.slice(2),
+  readStdin: () => string = () => readFileSync(0, "utf8"),
+): void {
   const jsonOutput = args.includes("--json");
   const inputArgs = args.filter((arg) => arg !== "--json");
   if (inputArgs.length !== 1 || args.length > 2 || args.length !== inputArgs.length + Number(jsonOutput)) {
@@ -70,7 +73,7 @@ export function main(args: string[] = process.argv.slice(2)): void {
 
   let json: string;
   try {
-    json = readFileSync(inputArgs[0], "utf8");
+    json = inputArgs[0] === "-" ? readStdin() : readFileSync(inputArgs[0], "utf8");
   } catch {
     console.error("Could not read input file.");
     process.exitCode = 1;

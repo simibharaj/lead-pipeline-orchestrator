@@ -56,6 +56,18 @@ describe("lead scoring CLI helpers", () => {
     }
   });
 
+  test("reads a JSON batch from stdin when the input path is -", () => {
+    const output = jest.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      main(["--json", "-"], () => JSON.stringify([demoLead]));
+      expect(JSON.parse(output.mock.calls[0][0])).toEqual([
+        { lead: 1, score: 75, tier: "TIER_1_EXPEDITE" },
+      ]);
+    } finally {
+      output.mockRestore();
+    }
+  });
+
   test("formats machine-readable results without personal fields", () => {
     const output = JSON.parse(formatTierJson([demoLead]));
     expect(output).toEqual([{ lead: 1, score: 75, tier: "TIER_1_EXPEDITE" }]);

@@ -45,6 +45,12 @@ To score a JSON file containing an array of lead payloads:
 npm run score-leads -- leads.json
 ```
 
+To score a JSON batch from a pipe instead of a file:
+
+```sh
+cat leads.json | npm run score-leads -- --json -
+```
+
 Example `leads.json` (fake demo data):
 
 ```json
