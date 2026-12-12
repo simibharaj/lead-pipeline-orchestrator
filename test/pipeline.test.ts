@@ -13,6 +13,13 @@ describe("InboundLeadTransformer", () => {
     expect(T.normalizePhone("1-800-FLOWERS")).toBe("");
     expect(T.normalizePhone(undefined)).toBe("");
   });
+  test("rejects NANP area and central-office codes beginning with 0 or 1", () => {
+    expect(T.normalizePhone("123-555-0199")).toBe("");
+    expect(T.normalizePhone("1-123-555-0199")).toBe("");
+    expect(T.normalizePhone("202-155-0199")).toBe("");
+    expect(T.normalizePhone("1-202-155-0199")).toBe("");
+    expect(T.normalizePhone("1-202-555-0199")).toBe("+12025550199");
+  });
   test("normalizes and validates email", () => {
     expect(T.normalizeEmail("  JANE.DOE@Example.com ")).toBe("jane.doe@example.com");
     expect(T.normalizeEmail("not-an-email")).toBe("");

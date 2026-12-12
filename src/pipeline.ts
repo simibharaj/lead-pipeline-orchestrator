@@ -6,9 +6,14 @@ export class InboundLeadTransformer {
   public static normalizePhone(rawPhone?: string): string {
     if (!rawPhone || !/^(?:[\d\s().-]+|\+[\d\s().-]+)$/.test(rawPhone)) return "";
     const digits = rawPhone.replace(/\D/g, "");
-    if (digits.length === 10) return `+1${digits}`;
-    if (digits.length === 11 && digits.startsWith("1")) return `+${digits}`;
-    return "";
+    const nationalNumber = digits.length === 10
+      ? digits
+      : digits.length === 11 && digits.startsWith("1")
+        ? digits.slice(1)
+        : "";
+    // NANP area codes and central-office codes cannot begin with 0 or 1.
+    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(nationalNumber)) return "";
+    return `+1${nationalNumber}`;
   }
 
   /** Trims, lowercases and validates an email. Returns "" when invalid. */
