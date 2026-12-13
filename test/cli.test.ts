@@ -68,6 +68,15 @@ describe("lead scoring CLI helpers", () => {
     }
   });
 
+  test.each(["estimated_liquid_assets", "time_horizon_years"] as const)(
+    "rejects non-finite JSON numbers for %s",
+    (field) => {
+      expect(() => parseLeadBatch(`[{"${field}":1e400}]`)).toThrow(
+        `${field} must be a finite number`,
+      );
+    },
+  );
+
   test("formats machine-readable results without personal fields", () => {
     const output = JSON.parse(formatTierJson([demoLead]));
     expect(output).toEqual([{ lead: 1, score: 75, tier: "TIER_1_EXPEDITE" }]);

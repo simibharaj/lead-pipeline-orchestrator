@@ -33,6 +33,9 @@ export function parseLeadBatch(json: string): RawInboundPayload[] {
       if (item[field] !== undefined && typeof item[field] !== "string" && typeof item[field] !== "number") {
         throw new Error(`Lead ${index + 1}: ${field} must be a number or string.`);
       }
+      if (typeof item[field] === "number" && !Number.isFinite(item[field])) {
+        throw new Error(`Lead ${index + 1}: ${field} must be a finite number.`);
+      }
     }
 
     return item as RawInboundPayload;
