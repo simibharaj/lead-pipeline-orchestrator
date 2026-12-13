@@ -20,7 +20,15 @@ export class InboundLeadTransformer {
   public static normalizeEmail(rawEmail?: string): string {
     if (!rawEmail) return "";
     const cleaned = rawEmail.trim().toLowerCase();
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned) ? cleaned : "";
+    const match = cleaned.match(/^([^\s@]+)@([^\s@]+)$/);
+    if (!match) return "";
+    const [, local, domain] = match;
+    const validDomainLabel = /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]{0,61}[\p{L}\p{N}\p{M}])?$/u;
+    const labels = domain.split(".");
+    if (local.length > 64 || labels.length < 2 || !labels.every((label) => validDomainLabel.test(label))) {
+      return "";
+    }
+    return cleaned;
   }
 
   /** Rule-based score (0-100) from asset size and time horizon. */

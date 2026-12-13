@@ -24,6 +24,12 @@ describe("InboundLeadTransformer", () => {
     expect(T.normalizeEmail("  JANE.DOE@Example.com ")).toBe("jane.doe@example.com");
     expect(T.normalizeEmail("not-an-email")).toBe("");
   });
+  test("rejects malformed email domain labels while allowing Unicode labels", () => {
+    for (const address of ["person@example..com", "person@-example.com", "person@example-.com"]) {
+      expect(T.normalizeEmail(address)).toBe("");
+    }
+    expect(T.normalizeEmail("person@exämple.invalid")).toBe("person@exämple.invalid");
+  });
   test("high assets and near-term horizon is TIER_1_EXPEDITE", () => {
     const lead = T.processRecord({
       first_name: "Jane", last_name: "Doe", contact_email: "JANE.DOE@example.com",
