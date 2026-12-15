@@ -30,6 +30,12 @@ describe("InboundLeadTransformer", () => {
     }
     expect(T.normalizeEmail("person@exämple.invalid")).toBe("person@exämple.invalid");
   });
+  test("rejects leading, trailing, and consecutive dots in the local part", () => {
+    for (const address of [".person@example.com", "person.@example.com", "first..last@example.com"]) {
+      expect(T.normalizeEmail(address)).toBe("");
+    }
+    expect(T.normalizeEmail("first.last+tag@example.com")).toBe("first.last+tag@example.com");
+  });
   test("high assets and near-term horizon is TIER_1_EXPEDITE", () => {
     const lead = T.processRecord({
       first_name: "Jane", last_name: "Doe", contact_email: "JANE.DOE@example.com",

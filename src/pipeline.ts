@@ -25,7 +25,14 @@ export class InboundLeadTransformer {
     const [, local, domain] = match;
     const validDomainLabel = /^[\p{L}\p{N}](?:[\p{L}\p{N}\p{M}-]{0,61}[\p{L}\p{N}\p{M}])?$/u;
     const labels = domain.split(".");
-    if (local.length > 64 || labels.length < 2 || !labels.every((label) => validDomainLabel.test(label))) {
+    if (
+      local.length > 64 ||
+      local.startsWith(".") ||
+      local.endsWith(".") ||
+      local.includes("..") ||
+      labels.length < 2 ||
+      !labels.every((label) => validDomainLabel.test(label))
+    ) {
       return "";
     }
     return cleaned;
