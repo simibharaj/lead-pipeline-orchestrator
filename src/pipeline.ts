@@ -12,7 +12,7 @@ export class InboundLeadTransformer {
         ? digits.slice(1)
         : "";
     // NANP area codes and central-office codes cannot begin with 0 or 1.
-    if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(nationalNumber)) return "";
+    if (!/^[2-9](?!11)\d{2}[2-9](?!11)\d{6}$/.test(nationalNumber)) return "";
     return `+1${nationalNumber}`;
   }
 

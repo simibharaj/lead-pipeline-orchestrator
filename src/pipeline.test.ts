@@ -17,3 +17,17 @@ describe("negative time horizons", () => {
     expect(T.processRecord({ time_horizon_years: "-3" }).timeHorizon).toBe(0);
   });
 });
+
+
+describe("reserved North American numbering codes", () => {
+  test.each(["211-555-1234", "555-211-1234", "9115551234"])(
+    "rejects reserved N11 prefix %s",
+    (phone) => {
+      expect(T.normalizePhone(phone)).toBe("");
+    },
+  );
+
+  test("continues to accept ordinary NANP numbers", () => {
+    expect(T.normalizePhone("212-555-1234")).toBe("+12125551234");
+  });
+});
