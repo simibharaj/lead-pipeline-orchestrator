@@ -31,3 +31,15 @@ describe("reserved North American numbering codes", () => {
     expect(T.normalizePhone("212-555-1234")).toBe("+12125551234");
   });
 });
+
+
+describe("decimal time horizon strings", () => {
+  test("does not interpret hexadecimal strings as years", () => {
+    expect(T.processRecord({ time_horizon_years: "0x10" }).timeHorizon).toBe(0);
+  });
+
+  test("continues to accept decimal and scientific notation", () => {
+    expect(T.processRecord({ time_horizon_years: ".5" }).timeHorizon).toBe(0.5);
+    expect(T.processRecord({ time_horizon_years: "1e1" }).timeHorizon).toBe(10);
+  });
+});

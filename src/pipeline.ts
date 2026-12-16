@@ -79,7 +79,11 @@ export class InboundLeadTransformer {
   public static processRecord(payload: RawInboundPayload): NormalizedLead {
     const assets = this.parseAssets(payload.estimated_liquid_assets);
     const rawHorizon = payload.time_horizon_years;
-    const parsedHorizon = typeof rawHorizon === "string" ? Number(rawHorizon) : rawHorizon;
+    const parsedHorizon = typeof rawHorizon === "string"
+      ? (/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(rawHorizon.trim())
+        ? Number(rawHorizon)
+        : NaN)
+      : rawHorizon;
     const horizon =
       typeof parsedHorizon === "number" && Number.isFinite(parsedHorizon) && parsedHorizon >= 0
         ? parsedHorizon
